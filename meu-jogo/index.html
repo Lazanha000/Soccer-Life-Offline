@@ -38,6 +38,12 @@ body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Nun
 #app>#cv{top:calc(0px - env(safe-area-inset-top,0px));left:calc(0px - env(safe-area-inset-left,0px));right:auto;bottom:auto;width:calc(100% + env(safe-area-inset-left,0px) + env(safe-area-inset-right,0px));height:calc(100% + env(safe-area-inset-top,0px) + env(safe-area-inset-bottom,0px))}
 #app>*{--u:min(1cqw,1.7778cqh)}
 #cv{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;touch-action:none}
+/* Menu/lobby: UI no lugar do mapa desenhado no canvas */
+#lobby{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*2);overflow-y:auto;padding:calc(var(--u)*5.5) calc(var(--u)*2) calc(var(--u)*7);background:radial-gradient(120% 90% at 50% 0%,#18264a 0%,#0b1226 55%,#060a16 100%)}
+#lobby .lh{font-family:"Bebas Neue",sans-serif;font-size:calc(var(--u)*4.2);letter-spacing:calc(var(--u)*0.12);color:var(--gold);text-align:center;line-height:1}
+#lobby .lg{width:min(100%,calc(var(--u)*80));display:grid;grid-template-columns:repeat(auto-fit,minmax(calc(var(--u)*12),1fr));gap:calc(var(--u)*1)}
+#lobby .lt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*0.5);padding:calc(var(--u)*1.4) calc(var(--u)*0.6);background:var(--navy);border:calc(var(--u)*0.2) solid rgba(255,255,255,.2);border-radius:calc(var(--u)*1.4);font-size:calc(var(--u)*1.2);line-height:1.15;text-align:center}
+#lobby .lt b{font-size:calc(var(--u)*3.2);font-weight:400;line-height:1}
 .hidden{display:none!important}
 button{font:inherit;color:var(--ink);background:var(--navy2);border:calc(var(--u)*0.2) solid rgba(255,255,255,.35);border-radius:calc(var(--u)*1.1);cursor:pointer;padding:calc(var(--u)*0.5) calc(var(--u)*0.9)}
 button:hover:not(:disabled){background:#22356a}
@@ -477,6 +483,7 @@ if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.protot
 <body>
 <div id="app">
   <canvas id="cv" width="640" height="360" aria-label="Football pitch"></canvas>
+  <div id="lobby" class="hidden"></div>
   <div id="hud"><span class="logo">Soccer Life</span><div id="st"></div>
     <div class="sp"><button id="socB" class="hidden" aria-label="Social">📸<i id="socN" class="hidden"></i></button><button id="phB" class="hidden" aria-label="Phone">📱<i id="phN" class="hidden"></i></button><button id="shopB" class="hidden" aria-label="Shop">🛒</button><button id="hwB" class="hidden dim" aria-label="Halloween"></button><button id="sndB" class="dim"></button><button id="langB" class="dim" aria-label="Options"></button><button id="fsB" class="dim" aria-label="Fullscreen">⛶</button></div></div>
   <div id="sb" class="hidden"></div>
@@ -13224,7 +13231,24 @@ function LQ(){return GFX==='low'||GFX==='auto'&&(LOWQ||LOWB)}
 let LOWB=false;
 function lowbSet(on){if(on===LOWB)return;LOWB=on;fa('low_battery',{on:on?1:0});diag('battery',on?'low':'ok');if(on)toast('🔋 '+T('lowBat'));if(AU.ctx){const t=AU.ctx.currentTime;AU.music.gain.setTargetAtTime(on?0:0.36,t,0.3);if(AU.amb)AU.amb.gain.setTargetAtTime(on?0:1,t,0.3)}}
 (async()=>{try{if(!navigator.getBattery){diag('battery','api assente');return}const b=await navigator.getBattery(),ck=()=>lowbSet(LOWB?!(b.charging||b.level>0.2):!b.charging&&b.level<0.15);ck();b.addEventListener('levelchange',ck);b.addEventListener('chargingchange',ck)}catch(e){diag('battery','err '+(e&&e.message||e))}})();
-let ASPT=0;function render(){g=RCTX||ctx;if(TT-ASPT>0.4||TT<ASPT){ASPT=TT;try{aspChip()}catch(e){}}if(!hubScene()||CER||PRS||HOUSE||VIT||FIG||SKI||SURF||MG||AGY)HUBFZ=false;if(CER&&GS!=='match'){renderCeremony();return}if(PRS){renderPress();return}if(VIT&&S){renderVit();return}if(FIG&&S){renderFig();return}if(HOUSE&&S){renderHouse();return}if(SKI&&S){renderSki();return}if(SURF&&S){renderSurf();return}if(MG&&S){renderMG();return}if(AGY&&S){renderAgency();return}if(hubScene()){if((YV||GTV)&&GS==='hub')return;const fz=(DECK&&!DECK.night)||!$('phone').classList.contains('hidden');if(fz&&HUBFZ)return;HUBFZ=!!fz;const hn=performance.now();if(!fz&&hn-HUBT<(CAP30?24:14))return;HUBT=hn;const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#4fa3f0');gr.addColorStop(1,'#bfe3ff');g.fillStyle=gr;if(!inCity()||!cityLite())g.fillRect(0,0,W,H);try{if(!inCity())renderCampus();else renderLife()}catch(e){console.error(e)}return}
+// ---- Menu/lobby como UI (sem mapa): mostra so os destinos que antes se abriam tocando nos edificios da cidade
+let LOBBYK='',LOBBYF=[];
+function lobbySync(){const el=$('lobby');if(!el)return;
+  const on=hubScene()&&!(CER||PRS||HOUSE||VIT||FIG||SKI||SURF||MG||AGY||YV||GTV);
+  if(!on){if(!el.classList.contains('hidden'))el.classList.add('hidden');return}
+  const tl=[];
+  if(lifeOn()&&inCity()){
+    tl.push(['👗',T('styleT'),()=>cityHit('shop')]);
+    tl.push(['🏋️',T('gymT'),()=>cityHit('gym')]);
+    if((S.trophies||[]).some(t=>!AWD.includes(t.k)))tl.push(['🏛️',T('cityMuseum'),()=>cityHit('museum')]);
+    tl.push(['✈️',T('cityTravel'),()=>cityHit('agency')]);
+    tl.push(['🎡',T('lpT'),()=>cityHit('luna')]);
+    tl.push(['🪩',T('cityClub'),()=>cityHit('club')])}
+  const nm=clubName(S.tier,S.club),k=nm+'|'+tl.map(t=>t[0]+t[1]).join('|');
+  if(k!==LOBBYK){LOBBYK=k;LOBBYF=tl.map(t=>t[2]);el.innerHTML='<div class="lh">'+esc(nm)+'</div>'+(tl.length?'<div class="lg">'+tl.map((t,i)=>'<button class="lt" data-i="'+i+'"><b>'+t[0]+'</b>'+esc(t[1])+'</button>').join('')+'</div>':'')}
+  if(el.classList.contains('hidden'))el.classList.remove('hidden')}
+$('lobby').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b||!S||DECK||CER||!hubScene())return;const f=LOBBYF[+b.dataset.i];if(f){sfx('click');f()}});
+let ASPT=0;function render(){g=RCTX||ctx;try{lobbySync()}catch(e){console.error(e)}if(TT-ASPT>0.4||TT<ASPT){ASPT=TT;try{aspChip()}catch(e){}}if(!hubScene()||CER||PRS||HOUSE||VIT||FIG||SKI||SURF||MG||AGY)HUBFZ=false;if(CER&&GS!=='match'){renderCeremony();return}if(PRS){renderPress();return}if(VIT&&S){renderVit();return}if(FIG&&S){renderFig();return}if(HOUSE&&S){renderHouse();return}if(SKI&&S){renderSki();return}if(SURF&&S){renderSurf();return}if(MG&&S){renderMG();return}if(AGY&&S){renderAgency();return}if(hubScene()){if((YV||GTV)&&GS==='hub')return;const fz=(DECK&&!DECK.night)||!$('phone').classList.contains('hidden');if(fz&&HUBFZ)return;HUBFZ=!!fz;const hn=performance.now();if(!fz&&hn-HUBT<(CAP30?24:14))return;HUBT=hn;const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#4fa3f0');gr.addColorStop(1,'#bfe3ff');return}
   const gr=g.createLinearGradient(0,0,0,H),sk=STAD?STAD.sky:'night';if(sk==='day'){gr.addColorStop(0,'#4fa3f0');gr.addColorStop(1,'#bfe3ff')}else if(sk==='dusk'){gr.addColorStop(0,'#2b2350');gr.addColorStop(0.6,'#9a4f6e');gr.addColorStop(1,'#f39a5d')}else{gr.addColorStop(0,'#050a1c');gr.addColorStop(0.6,'#1b2852');gr.addColorStop(1,'#2a3a6a')}g.fillStyle=gr;g.fillRect(0,0,W,H);
   if(CER&&GS==='match'){renderCeremony();return}
   if(M&&M.cele&&M.cele.idol&&M.cele.t>1&&M.cele.t<2.4){const a=(2.4-M.cele.t)*0.12;cam.x+=rn()*a;cam.y+=rn()*a}
