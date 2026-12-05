@@ -1,0 +1,14 @@
+Soccer Life: stadium sounds
+All recordings come from Freesound (freesound.org) under the Creative Commons 0 license (public domain dedication):
+no attribution required, credited anyway with thanks. Trimmed and normalized by tools/audio/build_sfx.py.
+
+bed-small.mp3      habbis92        "Norwegian football match/soccer game ambience"   https://freesound.org/s/206003/
+bed-big.mp3        felix.blume     "Soccer game in Brazil, goals and crowd shouting" https://freesound.org/s/611816/
+chant-1.mp3        mrrap4food      "soccer crowds"                                   https://freesound.org/s/619065/
+chant-2.mp3        felix.blume     (same recording, 6:02)                            https://freesound.org/s/611816/
+goal-1.mp3         felix.blume     (same recording, 1:25)                            https://freesound.org/s/611816/
+goal-2.mp3         felix.blume     (same recording, 5:37)                            https://freesound.org/s/611816/
+goal-3.mp3         D.jones         "19 Football Crowd - Reaction To Goal"            https://freesound.org/s/528799/
+ooh-1..3.mp3       itmightgetloud  "Millerntor Stadium Crowd Reaction Chance Missed" https://freesound.org/s/829452/
+whistle-short.mp3  Rosa-Orenes256  "Referee whistle sound"                           https://freesound.org/s/538422/
+whistle-long.mp3   SpliceSound     "Referee whistle blow, gymnasium"                 https://freesound.org/s/218318/

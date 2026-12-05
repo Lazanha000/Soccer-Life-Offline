@@ -1,0 +1,17 @@
+Soccer Life OFFLINE 1.14.0 - STATIC VERIFICATION
+
+[PASS] Main inline JavaScript syntax checked with Node.js --check.
+[PASS] All game runtime assets copied into www/ for local packaging.
+[PASS] Billing and AdMob handles disabled in offline source.
+[PASS] Reward callback grants locally without video.
+[PASS] Season ad callback grants locally without video or network probes.
+[PASS] Full career and local content entitlements enabled in local IAP state.
+[PASS] Monetization startup and remote update checks disabled.
+[PASS] No remote script/style import in shipped index.html.
+[PASS] Connectivity probe hostnames removed from shipped index.html.
+[PASS] Android build helper adds INTERNET permission manifest-merger removal.
+
+NOT BUILT: An APK has not been generated in this environment because Android SDK / ANDROID_HOME is not installed.
+The provided build scripts create/sync the Capacitor Android project and build app-debug.apk on a machine with Android SDK, JDK, Node.js and npm.
+
+NOTE: External support/video/store links remain optional UI links; they are not required for gameplay. Audio and image assets load from local app files.
