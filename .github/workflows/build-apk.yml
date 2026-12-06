@@ -48,7 +48,13 @@ jobs:
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleRelease --no-daemon -Pandroid.injected.signing.store.file=../release.jks -Pandroid.injected.signing.store.password="$STORE_PASSWORD" -Pandroid.injected.signing.key.alias="$KEY_ALIAS" -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
+          ./gradlew assembleRelease --no-daemon -Pandroid.injected.signing.store.file=${{ github.workspace }}/android/release.jks -Pandroid.injected.signing.store.password="$STORE_PASSWORD" -Pandroid.injected.signing.key.alias="$KEY_ALIAS" -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
+      - name: Verificar Assinatura do APK
+        run: |
+          APK_PATH=$(find android/app/build/outputs/apk/release -name "*.apk" | head -n 1)
+          echo "APK encontrado: $APK_PATH"
+          $ANDROID_HOME/build-tools/34.0.0/apksigner verify --print-certs "$APK_PATH" || exit 1
+          echo "APK está devidamente assinado."
       - name: Preparar e Enviar APK
         run: |
           mkdir -p build_outputs
