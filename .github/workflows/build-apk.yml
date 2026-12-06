@@ -6,6 +6,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -28,9 +30,14 @@ jobs:
           keytool -genkeypair -v -keystore release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias soccerlife -storepass senha123 -keypass senha123 -dname "CN=Android,O=Android,C=US"
           cd ../..
           cd android
-          ./gradlew assembleRelease -Pandroid.injected.signing.store.file=app/release.jks -Pandroid.injected.signing.store.password=senha123 -Pandroid.injected.signing.key.alias=soccerlife -Pandroid.injected.signing.key.password=senha123
-      - name: Salvar APK
-        uses: actions/upload-artifact@v4
+          chmod +x gradlew
+          ./gradlew app:assembleRelease -Pandroid.injected.signing.store.file=app/release.jks -Pandroid.injected.signing.store.password=senha123 -Pandroid.injected.signing.key.alias=soccerlife -Pandroid.injected.signing.key.password=senha123
+      - name: Criar Release e Enviar APK
+        uses: softprops/action-gh-release@v2
         with:
-          name: app-release
-          path: android/app/build/outputs/apk/release/app-release.apk
+          files: android/app/build/outputs/apk/release/app-release.apk
+          tag_name: v1.0.${{ github.run_number }}
+          name: Soccer Life v1.0.${{ github.run_number }}
+          body: "Nova versão do APK gerada automaticamente."
+          draft: false
+          prerelease: false
