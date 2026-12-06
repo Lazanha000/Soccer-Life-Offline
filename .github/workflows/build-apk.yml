@@ -46,7 +46,7 @@ jobs:
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          npx cap build android --keystorepath android/release.jks --keystorepass "$STORE_PASSWORD" --keystorealias "$KEY_ALIAS" --keystorealiaspass "$KEY_PASSWORD" --androidreleasetype APK
+          npx cap build android --keystorepath release.jks --keystorepass "$STORE_PASSWORD" --keystorealias "$KEY_ALIAS" --keystorealiaspass "$KEY_PASSWORD" --androidreleasetype APK
       - name: Criar Release e Enviar APK
         uses: softprops/action-gh-release@v2
         with:
