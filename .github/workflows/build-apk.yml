@@ -24,6 +24,17 @@ jobs:
           npx cap init "Soccer Life" "com.seunome.soccerlife" --web-dir=www
           npx cap add android
           npx cap sync android
+      - name: Corrigir Conflito do Kotlin
+        run: |
+          cd android/app
+          echo "" >> build.gradle
+          echo "configurations.all {" >> build.gradle
+          echo "    resolutionStrategy {" >> build.gradle
+          echo "        force 'org.jetbrains.kotlin:kotlin-stdlib:1.8.22'" >> build.gradle
+          echo "        force 'org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.8.22'" >> build.gradle
+          echo "        force 'org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.8.22'" >> build.gradle
+          echo "    }" >> build.gradle
+          echo "}" >> build.gradle
       - name: Gerar Keystore e Compilar APK
         run: |
           cd android/app
