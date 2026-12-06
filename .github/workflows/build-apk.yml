@@ -19,11 +19,15 @@ jobs:
           java-version: '21'
       - name: Instalar Capacitor
         run: npm install @capacitor/core @capacitor/cli @capacitor/android
-      - name: Inicializar Capacitor
+      - name: Inicializar e Sincronizar Capacitor
         run: |
           npx cap init "Soccer Life" "com.seunome.soccerlife" --web-dir=www
-          npx cap add android
+          npx cap add android --force
           npx cap sync android
+      - name: Gerar Keystore
+        run: |
+          cd android
+          keytool -genkeypair -v -keystore release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias soccerlife -storepass senha123 -keypass senha123 -dname "CN=Android,O=Android,C=US"
       - name: Corrigir Conflito do Kotlin
         run: |
           cd android/app
@@ -35,20 +39,13 @@ jobs:
           echo "        force 'org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.8.22'" >> build.gradle
           echo "    }" >> build.gradle
           echo "}" >> build.gradle
-      - name: Gerar Keystore e Compilar APK
+      - name: Compilar APK com Capacitor CLI
         run: |
-          cd android/app
-          keytool -genkeypair -v -keystore release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias soccerlife -storepass senha123 -keypass senha123 -dname "CN=Android,O=Android,C=US"
-          cd ../..
-          echo "org.gradle.jvmargs=-Xmx4096m -XX:MaxMetaspaceSize=1024m" >> android/gradle.properties
-          echo "sdk.dir=/usr/local/lib/android/sdk" > android/local.properties
-          cd android
-          chmod +x gradlew
-          ./gradlew assembleRelease --no-daemon --stacktrace -Pandroid.injected.signing.store.file=app/release.jks -Pandroid.injected.signing.store.password=senha123 -Pandroid.injected.signing.key.alias=soccerlife -Pandroid.injected.signing.key.password=senha123
+          npx cap build android --keystorepath release.jks --keystorepass senha123 --keystorealias soccerlife --keystorealiaspass senha123 --androidreleasetype APK
       - name: Criar Release e Enviar APK
         uses: softprops/action-gh-release@v2
         with:
-          files: android/app/build/outputs/apk/release/app-release.apk
+          files: android/app/build/outputs/apk/release/*.apk
           tag_name: v1.0.${{ github.run_number }}
           name: Soccer Life v1.0.${{ github.run_number }}
           body: "Nova versão do APK gerada automaticamente."
