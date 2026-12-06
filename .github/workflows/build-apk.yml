@@ -19,15 +19,16 @@ jobs:
           java-version: '21'
       - name: Instalar Capacitor
         run: npm install @capacitor/core @capacitor/cli @capacitor/android
-      - name: Inicializar e Sincronizar Capacitor
+      - name: Inicializar Capacitor
         run: |
           npx cap init "Soccer Life" "com.seunome.soccerlife" --web-dir=www
           npx cap add android
           npx cap sync android
-      - name: Gerar Keystore
+      - name: Restaurar Keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
-          cd android
-          keytool -genkeypair -v -keystore release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias soccerlife -storepass senha123 -keypass senha123 -dname "CN=Android,O=Android,C=US"
+          echo "$KEYSTORE_BASE64" | base64 --decode > android/release.jks
       - name: Corrigir Conflito do Kotlin
         run: |
           cd android/app
@@ -39,9 +40,13 @@ jobs:
           echo "        force 'org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.8.22'" >> build.gradle
           echo "    }" >> build.gradle
           echo "}" >> build.gradle
-      - name: Compilar APK com Capacitor CLI
+      - name: Compilar APK
+        env:
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          npx cap build android --keystorepath release.jks --keystorepass senha123 --keystorealias soccerlife --keystorealiaspass senha123 --androidreleasetype APK
+          npx cap build android --keystorepath android/release.jks --keystorepass "$STORE_PASSWORD" --keystorealias "$KEY_ALIAS" --keystorealiaspass "$KEY_PASSWORD" --androidreleasetype APK
       - name: Criar Release e Enviar APK
         uses: softprops/action-gh-release@v2
         with:
