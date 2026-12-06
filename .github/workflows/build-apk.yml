@@ -30,8 +30,7 @@ jobs:
           keytool -genkeypair -v -keystore release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias soccerlife -storepass senha123 -keypass senha123 -dname "CN=Android,O=Android,C=US"
           cd ../..
           cd android
-          chmod +x gradlew
-          ./gradlew app:assembleRelease -Pandroid.injected.signing.store.file=app/release.jks -Pandroid.injected.signing.store.password=senha123 -Pandroid.injected.signing.key.alias=soccerlife -Pandroid.injected.signing.key.password=senha123
+          ./gradlew assembleRelease -Pandroid.injected.signing.store.file=app/release.jks -Pandroid.injected.signing.store.password=senha123 -Pandroid.injected.signing.key.alias=soccerlife -Pandroid.injected.signing.key.password=senha123
       - name: Criar Release e Enviar APK
         uses: softprops/action-gh-release@v2
         with:
