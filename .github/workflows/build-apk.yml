@@ -22,7 +22,7 @@ jobs:
       - name: Inicializar e Sincronizar Capacitor
         run: |
           npx cap init "Soccer Life" "com.seunome.soccerlife" --web-dir=www
-          npx cap add android --force
+          npx cap add android
           npx cap sync android
       - name: Gerar Keystore
         run: |
