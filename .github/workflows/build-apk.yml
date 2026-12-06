@@ -29,9 +29,10 @@ jobs:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
           echo "$KEYSTORE_BASE64" | base64 --decode > android/release.jks
-      - name: Corrigir Conflito do Kotlin
+      - name: Corrigir Kotlin e Configurar Assinatura V2/V3
         run: |
           cd android/app
+          # Corrige conflito do Kotlin
           echo "" >> build.gradle
           echo "configurations.all {" >> build.gradle
           echo "    resolutionStrategy {" >> build.gradle
@@ -40,19 +41,38 @@ jobs:
           echo "        force 'org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.8.22'" >> build.gradle
           echo "    }" >> build.gradle
           echo "}" >> build.gradle
-      - name: Compilar APK
+          
+          # Configura assinatura e força V2/V3
+          sed -i 's/android {/android {\n    signingConfigs {\n        release {\n            storeFile file("..\/release.jks")\n            storePassword System.getenv("STORE_PASSWORD")\n            keyAlias System.getenv("KEY_ALIAS")\n            keyPassword System.getenv("KEY_PASSWORD")\n            v2SigningEnabled true\n            v3SigningEnabled true\n        }\n    }/' build.gradle
+          sed -i 's/buildTypes {/buildTypes {\n        release {\n            signingConfig signingConfigs.release\n        }/' build.gradle
+      - name: Compilar APK com Gradle
         env:
           STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          npx cap build android --keystorepath release.jks --keystorepass "$STORE_PASSWORD" --keystorealias "$KEY_ALIAS" --keystorealiaspass "$KEY_PASSWORD" --androidreleasetype APK
-      - name: Criar Release e Enviar APK
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+      - name: Verificar Assinatura do APK
+        run: |
+          # Instala o apksigner para verificar
+          echo "Verificando assinatura do APK..."
+          APK_PATH=$(find android/app/build/outputs/apk/release -name "*.apk" | head -n 1)
+          echo "APK encontrado: $APK_PATH"
+          $ANDROID_HOME/build-tools/34.0.0/apksigner verify --print-certs "$APK_PATH" || exit 1
+          echo "APK está devidamente assinado."
+      - name: Renomear APK e Enviar
+        run: |
+          mkdir -p build_outputs
+          # Pega o APK assinado (que geralmente é o app-release.apk)
+          cp $(find android/app/build/outputs/apk/release -name "app-release.apk" | head -n 1) build_outputs/SoccerLife-signed.apk
+      - name: Criar Release
         uses: softprops/action-gh-release@v2
         with:
-          files: android/app/build/outputs/apk/release/*.apk
+          files: build_outputs/SoccerLife-signed.apk
           tag_name: v1.0.${{ github.run_number }}
           name: Soccer Life v1.0.${{ github.run_number }}
-          body: "Nova versão do APK gerada automaticamente."
+          body: "Nova versão do APK assinado gerada automaticamente."
           draft: false
           prerelease: false
