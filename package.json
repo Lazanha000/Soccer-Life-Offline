@@ -1,0 +1,9 @@
+﻿{
+  "name": "soccer-life-offline",
+  "version": "1.0.0",
+  "description": "Jogo Soccer Life",
+  "main": "index.html",
+  "scripts": {
+    "build": "echo 'Nenhum build necessario'"
+  }
+}
