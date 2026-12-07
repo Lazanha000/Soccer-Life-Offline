@@ -1,20 +1,25 @@
 <div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
+
+# Soccer Life - Offline Edition (Brasileirão)
+
+Simulador de carreira de futebol baseado em lances e decisões.
+
+[![Última Versão](https://img.shields.io/github/v/release/Lazanha000/Soccer-Life-Offline-1.14.0?style=flat-square&color=blue)](https://github.com/Lazanha000/Soccer-Life-Offline-1.14.0/releases/latest)
+[![Build Status](https://img.shields.io/github/actions/workflow/status/Lazanha000/Soccer-Life-Offline-1.14.0/build-apk.yml?style=flat-square&label=Build)](https://github.com/Lazanha000/Soccer-Life-Offline-1.14.0/actions)
+[![Plataforma](https://img.shields.io/badge/Plataforma-Android%20%7C%20Web-lightgrey?style=flat-square)]()
+
 </div>
 
-# Run and deploy your AI Studio app
+---
 
-This contains everything you need to run your app locally.
+## Download
 
-View your app in AI Studio: https://ai.studio/apps/daeda215-ed2a-43f8-94dc-2d4fe6ce10b4
+A versão mais recente para Android está disponível na página de lançamentos:
 
-## Run Locally
+**[Baixar APK (Android)](https://github.com/Lazanha000/Soccer-Life-Offline-1.14.0/releases/latest)**
 
-**Prerequisites:**  Node.js
+---
 
+## Tecnologia e Build
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+O projeto utiliza uma base em HTML5/JavaScript em `/www` empacotada com **Capacitor** via **GitHub Actions** (`.github/workflows/build-apk.yml`) para gerar e assinar o APK automaticamente a cada push na `main`.

@@ -1,6 +1,0 @@
-{
-  "name": "Soccer Life - Brasileirão Edition",
-  "description": "Simulador de carreira de futebol offline com escudos dos clubes brasileiros e ligas Brasileirão Série A, B e C.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}
