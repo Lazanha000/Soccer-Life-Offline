@@ -1,9 +1,12 @@
-// src/main.js — Ponto de entrada do jogo (Fase 2)
+// src/main.js — Ponto de entrada do jogo (Fase 4)
 // Expõe as funções puras de src/core/ e o engine de timestep fixo de
-// src/engine/ como globais para que o HTML original (ainda embutido em
-// src/legacy.js) as encontre ao ser injetado, depois injeta o HTML.
+// src/engine/, bem como as funções de input e UI de src/input/ e src/ui/
+// para que o HTML original (ainda embutido em src/legacy.js) as encontre
+// ao ser injetado, depois injeta o HTML.
 import * as core from './core/index.js';
 import { FIXED_DT, createFixedStepEngine } from './engine/index.js';
+import * as input from './input/index.js';
+import * as ui from './ui/index.js';
 import htmlContent from './legacy.js';
 
 Object.assign(globalThis, {
@@ -19,15 +22,21 @@ Object.assign(globalThis, {
   FIXED_DT,
 });
 
-// Instância global do engine de passo fixo. O loop do HTML (modificado pelo
-// build.js) chama engineStep(rdtReal, frame) para rodar a física com dt fixo.
+// Engine de passo fixo
 const engine = createFixedStepEngine(() => {});
 globalThis.engineStep = (rdtReal, updateFn) => {
-  // Recria o engine com o updateFn atual a cada frame (o HTML passa frame).
   const stepEngine = createFixedStepEngine(updateFn);
   stepEngine.step(rdtReal);
 };
 
-document.open();
-document.write(htmlContent);
-document.close();
+// Input globals (FTMAP, FTACT, GPMAP, GPACT)
+globalThis.FTMAP = input.FTMAP;
+globalThis.FTACT = input.FTACT;
+globalThis.GPMAP = input.GPMAP;
+globalThis.GPACT = input.GPACT;
+
+// UI globals (hud, minimap, bar, panel)
+globalThis.HUD = ui.hud;
+globalThis.MINIMAP = ui.minimap;
+globalThis.BAR = ui.bar;
+globalThis.PANEL = ui.panel;
