@@ -51,6 +51,7 @@ export function ambSupport(p, tx, ty, dt, ctx) {
 
   const t = p.team;
   const o = A.ball.owner;
+  if (!o) return p.sup || null;
   p.supT = (p.supT || 0) - dt;
   if (p.supT > 0 && p.sup) return p.sup;
   p.supT = 0.3 + rand() * 0.15;

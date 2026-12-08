@@ -31,6 +31,16 @@ export function createFixedStepEngine(updateFn) {
       }
     },
 
+    // Avança com delta explícito em segundos (útil para simulação headless determinística).
+    stepDelta(dtSeconds) {
+      const dt = Math.min(0.05, Math.max(0, dtSeconds));
+      accumulator += dt;
+      while (accumulator >= FIXED_DT) {
+        updateFn(FIXED_DT);
+        accumulator -= FIXED_DT;
+      }
+    },
+
     reset() {
       accumulator = 0;
       lastTime = null;

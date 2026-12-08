@@ -453,9 +453,11 @@ export function matchNoise(dm, ctx) {
         rate(a, -0.3, c0);
         a.yc = (a.yc || 0) + 1;
         feed(a.yc >= 2 ? 'cm_red' : 'cm_yellow', { a: sname(a.n) }, 'bad', c0);
+        if (c0.onCard) c0.onCard(0, a.yc >= 2 ? 'R' : 'Y');
         if (a.yc >= 2) sendOff(a, c0);
       } else {
         feed('cm_yellow', { a: oppName(1 + ri(0, 10), c0) }, '', c0);
+        if (c0.onCard) c0.onCard(1, 'Y');
       }
     }
   }

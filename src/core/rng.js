@@ -2,7 +2,13 @@
 // rand delega para Math.random para preservar comportamento atual do jogo.
 // createRNG(seed) retorna um PRNG determinístico (mulberry32) para uso com semente.
 
-export const rand = Math.random;
+let rngFn = Math.random;
+
+export const rand = () => rngFn();
+
+export function setRNG(fn) {
+  rngFn = typeof fn === 'function' ? fn : Math.random;
+}
 
 export const ri = (a, b) => a + Math.floor(rand() * (b - a + 1));
 

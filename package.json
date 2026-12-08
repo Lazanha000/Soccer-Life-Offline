@@ -7,8 +7,9 @@
     "build": "node build.js",
     "dev": "node build.js && node server.js",
     "start": "node server.js",
-    "lint": "node --check build.js && node --check server.js && node --check src/main.js",
-    "test": "node --test"
+    "lint": "node --check build.js && node --check server.js && node --check src/main.js && node --check sim/headless.js",
+    "test": "node --test",
+    "sim": "node sim/headless.js"
   },
   "devDependencies": {
     "esbuild": "^0.21.5"
