@@ -3,3 +3,4 @@ export * from './hud.js';
 export * from './minimap.js';
 export * from './bar.js';
 export * from './panel.js';
+export * from './layoutEditor.js';

@@ -5,7 +5,9 @@
   "main": "dist/index.html",
   "scripts": {
     "build": "node build.js",
-    "dev": "node build.js --watch",
+    "dev": "node build.js && node server.js",
+    "start": "node server.js",
+    "lint": "node --check build.js && node --check server.js && node --check src/main.js",
     "test": "node --test"
   },
   "devDependencies": {

@@ -1,41 +1,65 @@
-// src/ui/minimap.js — Minimapa (Fase 4)
-// Desenha um mini mapa do campo na tela.
-// Recebe o contexto 2D (g) como primeiro parâmetro.
-export function minimap(g) {
-  if (!S || !M) return;
-  const u = S.u || 1;
-  const pad = 10 * u;
-  const size = 140 * u;
-  const half = size / 2;
+// src/ui/minimap.js — Minimapa 11v11 e indicador do stick virtual (Fase 4)
+// Extrai drawMinimap mantendo exatamente a geometria, cores e posições da Fase 0.
 
-  // Fundo escuro
-  g.fillStyle = 'rgba(0,0,0,0.7)';
-  g.fillRect(640 - size - pad, pad, size, size);
+import { hyp } from '../core/index.js';
 
-  // Campo miniatura
-  g.strokeStyle = '#173d22';
-  g.lineWidth = 2 * u;
-  g.strokeRect(640 - size - pad + 2 * u, pad + 2 * u, size - 4 * u, size - 4 * u);
+export function drawMinimap(ctx = globalThis.__SL_CTX) {
+  const c = ctx || {};
+  const g = c.g;
+  const AMB = c.AMB;
+  const M = c.M;
+  if (!g || !AMB || !M) return;
 
-  // Bola posição
-  if (MO && MO.ball) {
-    const bx = 640 - size - pad + 2 * u + (MO.ball.x / 105) * (size - 4 * u);
-    const by = pad + 2 * u + (1 - MO.ball.y / 68) * (size - 4 * u); // inverter Y
-    g.fillStyle = '#ffd23a';
+  const W = c.W || 640;
+  const FTJ = c.FTJ;
+  const mw = 120;
+  const mh = 80;
+  const mx = W - mw - 20;
+  const my = 20;
+
+  g.fillStyle = 'rgba(0,50,0,0.7)';
+  g.fillRect(mx, my, mw, mh);
+  g.strokeStyle = 'rgba(255,255,255,0.5)';
+  g.strokeRect(mx, my, mw, mh);
+
+  const sx = mw / 105;
+  const sy = mh / 68;
+  for (const p of AMB.pl) {
+    if (p === M.ftMe) {
+      g.fillStyle = '#ffff00';
+      g.beginPath();
+      g.arc(mx + p.x * sx, my + p.y * sy, 3, 0, Math.PI * 2);
+      g.fill();
+    } else {
+      g.fillStyle = p.team === 0 ? '#00ff00' : '#ff0000';
+      g.fillRect(mx + p.x * sx - 1.5, my + p.y * sy - 1.5, 3, 3);
+    }
+  }
+
+  const b = AMB.ball;
+  if (b) {
+    g.fillStyle = '#ffffff';
     g.beginPath();
-    g.arc(bx, by, 5 * u, 0, 2 * Math.PI);
+    g.arc(mx + b.x * sx, my + b.y * sy, 2, 0, Math.PI * 2);
     g.fill();
   }
 
-  // Jogadores (resumido)
-  if (MO && MO.pl) {
+  if (FTJ) {
+    const dx = FTJ.x - FTJ.x0;
+    const dy = FTJ.y - FTJ.y0;
+    const l = hyp(dx, dy) || 1;
+    const k = Math.min(1, 45 / l);
+    g.save();
+    g.globalAlpha = 0.35;
     g.fillStyle = '#fff';
-    MO.pl.slice(0, 5).forEach(p => {
-      if (p.x !== undefined && p.y !== undefined) {
-        const px = 640 - size - pad + 2 * u + (p.x / 105) * (size - 4 * u);
-        const py = pad + 2 * u + (1 - p.y / 68) * (size - 4 * u);
-        g.fillRect(px - 3 * u, py - 3 * u, 6 * u, 6 * u);
-      }
-    });
+    g.beginPath();
+    g.arc(FTJ.x0, FTJ.y0, 45, 0, Math.PI * 2);
+    g.fill();
+    g.globalAlpha = 0.75;
+    g.fillStyle = '#ffe63c';
+    g.beginPath();
+    g.arc(FTJ.x0 + dx * k, FTJ.y0 + dy * k, 18, 0, Math.PI * 2);
+    g.fill();
+    g.restore();
   }
 }

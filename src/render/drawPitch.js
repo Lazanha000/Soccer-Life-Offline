@@ -1,4 +1,4 @@
-git status// src/render/drawPitch.js — Desenha o campo de jogo (Fase 3)
+// src/render/drawPitch.js — Desenha o campo de jogo (Fase 3)
 // Recebe o contexto 2D como primeiro parâmetro (g).
 // Depende de globais: gq, DIRT, drawDirt, WX, GS, STAD, ptxOn, ptxGet, cam, CX, CY,
 // PTX_X0, PTX_Y0, PTX_X1, PTX_Y1, rainPuddles, pitchLinesM, cornerFlag,
