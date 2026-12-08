@@ -2,8 +2,9 @@ const esbuild = require('esbuild');
 const fs = require('fs');
 const path = require('path');
 
-// 1. Read the resolved www/index.html
-const originalHtml = fs.readFileSync('www/index.html', 'utf8');
+// 1. Read the resolved template HTML (src/template.html after Phase 6 cleanup, or www/index.html)
+const htmlSourcePath = fs.existsSync('src/template.html') ? 'src/template.html' : 'www/index.html';
+const originalHtml = fs.readFileSync(htmlSourcePath, 'utf8');
 
 // 2. Inline external scripts referenced by the HTML
 function inlineExternalScripts(html) {
@@ -501,6 +502,410 @@ function setSound(on){return globalThis.__SL_AUDIO.setSound(on,globalThis.__SL_C
   false
 );
 
+// 12. Fase 6: separar modos em src/modes/ (fullteam, mo, amb)
+replaceBlock(
+  'Fase 6 (fullteam core)',
+  'function setActivePlayer(p){',
+  'var FTACT=globalThis.__SL_INPUT.FTACT;',
+  `function setActivePlayer(p){return globalThis.__SL_MODES.setActivePlayer(p,globalThis.__SL_CTX)}
+function ftSwitch(auto){return globalThis.__SL_MODES.ftSwitch(auto,globalThis.__SL_CTX)}
+function ftAutoSw(o,b){return globalThis.__SL_MODES.ftAutoSw(o,b,globalThis.__SL_CTX)}
+function ftPass(lob){return globalThis.__SL_MODES.ftPass(lob,globalThis.__SL_CTX)}
+function ftShoot(pw,aim,fin){return globalThis.__SL_MODES.ftShoot(pw,aim,fin,globalThis.__SL_CTX)}
+function ftTackle(){return globalThis.__SL_MODES.ftTackle(globalThis.__SL_CTX)}
+function ftAI(rdt,o){return globalThis.__SL_MODES.ftAI(rdt,o,globalThis.__SL_CTX)}
+function ftDurDeck(){return globalThis.__SL_MODES.ftDurDeck(globalThis.__SL_CTX)}
+function ftDribble(){return globalThis.__SL_MODES.ftDribble(globalThis.__SL_CTX)}\n`,
+  false
+);
+
+replaceBlock(
+  'Fase 6 (fullteam ftMobDeck)',
+  'function ftMobDeck(){',
+  'var GPDEF=globalThis.__SL_INPUT.GPDEF',
+  `function ftMobDeck(){return globalThis.__SL_MODES.ftMobDeck(globalThis.__SL_CTX)}\n`,
+  false
+);
+
+replaceBlock(
+  'Fase 6 (fullteam ctl/update)',
+  'function ftCtlDeck(){',
+  'function drawMinimap(){return globalThis.__SL_UI.drawMinimap',
+  `function ftCtlDeck(){return globalThis.__SL_MODES.ftCtlDeck(globalThis.__SL_CTX)}
+function drawFtMark(p){return globalThis.__SL_MODES.drawFtMark(p,globalThis.__SL_CTX)}
+function updateFullTeam(rdt){return globalThis.__SL_MODES.updateFullTeam(rdt,globalThis.__SL_CTX)}\n`,
+  false
+);
+
+replaceBlock(
+  'Fase 6 (fullteam setup/start)',
+  'function ftSetup(){',
+  'let ASPT=0;function render(){',
+  `function ftSetup(){return globalThis.__SL_MODES.ftSetup(globalThis.__SL_CTX)}
+function startFullTeamMatch(){return globalThis.__SL_MODES.startFullTeamMatch(globalThis.__SL_CTX)}
+window.startFullTeamMatch=startFullTeamMatch;\n`,
+  false
+);
+
+replaceBlock(
+  'Fase 6 (mo core + gk + kick)',
+  'function mk(role,team,x,y,kit,o){',
+  'const canKick=()=>',
+  `const GKT=globalThis.__SL_MODES.GKT,GK2D=globalThis.__SL_MODES.GK2D,GK2G=globalThis.__SL_MODES.GK2G,FKH=globalThis.__SL_MODES.FKH,CELS=globalThis.__SL_MODES.CELS,DMV=globalThis.__SL_MODES.DMV;
+let CEL_CLOSE=globalThis.__SL_MODES.CEL_CLOSE;
+function mk(role,team,x,y,kit,o){return globalThis.__SL_MODES.mk(role,team,x,y,kit,o)}
+function mateNum(n){return globalThis.__SL_MODES.mateNum(n,globalThis.__SL_CTX)}
+function fixLook(base,num,seed){return globalThis.__SL_MODES.fixLook(base,num,seed,globalThis.__SL_CTX)}
+function strSeed(s){return globalThis.__SL_MODES.strSeed(s)}
+function randLook(base,num){return globalThis.__SL_MODES.randLook(base,num,globalThis.__SL_CTX)}
+const cy=y=>globalThis.__SL_MODES.cy(y);
+function setupMoment(type,ctx2){return globalThis.__SL_MODES.setupMoment(type,ctx2,globalThis.__SL_CTX)}
+function pressCall(){return globalThis.__SL_MODES.pressCall(globalThis.__SL_CTX)}
+function chaser0(){return globalThis.__SL_MODES.chaser0(globalThis.__SL_CTX)}
+function chaser(team){return globalThis.__SL_MODES.chaser(team,globalThis.__SL_CTX)}
+function moveTo(p,tx,ty,spd,dt){return globalThis.__SL_MODES.moveTo(p,tx,ty,spd,dt)}
+const meSpd=()=>globalThis.__SL_MODES.meSpd(globalThis.__SL_CTX),dribF=()=>globalThis.__SL_MODES.dribF(globalThis.__SL_CTX),defSpd=()=>globalThis.__SL_MODES.defSpd(globalThis.__SL_CTX),mateSpd=()=>globalThis.__SL_MODES.mateSpd(globalThis.__SL_CTX);
+function windAim(b,T){return globalThis.__SL_MODES.windAim(b,T,globalThis.__SL_CTX)}
+function landView(b){return globalThis.__SL_MODES.landView(b)}
+function release(p){return globalThis.__SL_MODES.release(p,globalThis.__SL_CTX)}
+function kickPass(p,tx,ty,recv){return globalThis.__SL_MODES.kickPass(p,tx,ty,recv,globalThis.__SL_CTX)}
+const onsideX=()=>globalThis.__SL_MODES.onsideX(globalThis.__SL_CTX);
+function isOffside(r,b){return globalThis.__SL_MODES.isOffside(r,b,globalThis.__SL_CTX)}
+function kickCross(p,tx,ty,zt0){return globalThis.__SL_MODES.kickCross(p,tx,ty,zt0,globalThis.__SL_CTX)}
+function kickShot(p,Y,Z,pow,curl){return globalThis.__SL_MODES.kickShot(p,Y,Z,pow,curl,globalThis.__SL_CTX)}
+function HS(){return globalThis.__SL_MODES.HS(globalThis.__SL_CTX)}
+function SS(){return globalThis.__SL_MODES.SS(globalThis.__SL_CTX)}
+const fkh=k=>globalThis.__SL_MODES.fkh(k,globalThis.__SL_CTX);
+function planGK(){return globalThis.__SL_MODES.planGK(globalThis.__SL_CTX)}
+function deflect(b,res){return globalThis.__SL_MODES.deflect(b,res,globalThis.__SL_CTX)}
+function endMo(res,delay){return globalThis.__SL_MODES.endMo(res,delay,globalThis.__SL_CTX)}
+function myCel(){return globalThis.__SL_MODES.myCel(globalThis.__SL_CTX)}
+function bigGoal(){return globalThis.__SL_MODES.bigGoal(globalThis.__SL_CTX)}
+function demoGkSave(){return globalThis.__SL_MODES.demoGkSave(globalThis.__SL_CTX)}
+function goalScored(){return globalThis.__SL_MODES.goalScored(globalThis.__SL_CTX)}
+function celebMove(p,dt){return globalThis.__SL_MODES.celebMove(p,dt,globalThis.__SL_CTX)}
+function recTry(){return globalThis.__SL_MODES.recTry(globalThis.__SL_CTX)}
+function loseBall(by){return globalThis.__SL_MODES.loseBall(by,globalThis.__SL_CTX)}
+function twPos(p){return globalThis.__SL_MODES.twPos(p)}
+function twBall(b){return globalThis.__SL_MODES.twBall(b,globalThis.__SL_CTX)}
+function recFrame(){return globalThis.__SL_MODES.recFrame(globalThis.__SL_CTX)}
+function rpSlow(r,t){return globalThis.__SL_MODES.rpSlow(r,t)}
+function hintContact(){return globalThis.__SL_MODES.hintContact(globalThis.__SL_CTX)}
+function updMoment(dt){return globalThis.__SL_MODES.updMoment(dt,globalThis.__SL_CTX)}
+function pressOpp(p,dt,own){return globalThis.__SL_MODES.pressOpp(p,dt,own,globalThis.__SL_CTX)}
+function gk2K(){return globalThis.__SL_MODES.gk2K(globalThis.__SL_CTX)}
+function gk2Lv(){return globalThis.__SL_MODES.gk2Lv()}
+function gk2On(){return globalThis.__SL_MODES.gk2On(globalThis.__SL_CTX)}
+function gk2Skills(){return globalThis.__SL_MODES.gk2Skills(globalThis.__SL_CTX)}
+function gk2D(){return globalThis.__SL_MODES.gk2D(globalThis.__SL_CTX)}
+const gkRebNow=()=>globalThis.__SL_MODES.gkRebNow(globalThis.__SL_CTX),gkInLes=()=>globalThis.__SL_MODES.gkInLes(globalThis.__SL_CTX),gkLesOut=()=>globalThis.__SL_MODES.gkLesOut(globalThis.__SL_CTX),gkAtk=q=>globalThis.__SL_MODES.gkAtk(q,globalThis.__SL_CTX);
+function gkStat(k){return globalThis.__SL_MODES.gkStat(k,globalThis.__SL_CTX)}
+function gkClaimOn(){return globalThis.__SL_MODES.gkClaimOn(globalThis.__SL_CTX)}
+function gkHold(b,me){return globalThis.__SL_MODES.gkHold(b,me,globalThis.__SL_CTX)}
+function gkMates(){return globalThis.__SL_MODES.gkMates(globalThis.__SL_CTX)}
+function gkShotInfo(){return globalThis.__SL_MODES.gkShotInfo(globalThis.__SL_CTX)}
+function zoneAt(px,py){return globalThis.__SL_MODES.zoneAt(px,py,globalThis.__SL_CTX)}
+function oppShotFired(){return globalThis.__SL_MODES.oppShotFired(globalThis.__SL_CTX)}
+function oppShoot(p,pressed){return globalThis.__SL_MODES.oppShoot(p,pressed,globalThis.__SL_CTX)}
+function gkOppUpd(p,dt){return globalThis.__SL_MODES.gkOppUpd(p,dt,globalThis.__SL_CTX)}
+function gkMateUpd(p,dt){return globalThis.__SL_MODES.gkMateUpd(p,dt,globalThis.__SL_CTX)}
+function gkMeUpd(p,dt){return globalThis.__SL_MODES.gkMeUpd(p,dt,globalThis.__SL_CTX)}
+function gkLiveStart(ty){return globalThis.__SL_MODES.gkLiveStart(ty,globalThis.__SL_CTX)}
+function gk2LiveShot(){return globalThis.__SL_MODES.gk2LiveShot(globalThis.__SL_CTX)}
+function gkLiveDuelCheck(){return globalThis.__SL_MODES.gkLiveDuelCheck(globalThis.__SL_CTX)}
+function gk2LiveUpd(p,dt,loose){return globalThis.__SL_MODES.gk2LiveUpd(p,dt,loose,globalThis.__SL_CTX)}
+function gk2Init(){return globalThis.__SL_MODES.gk2Init(globalThis.__SL_CTX)}
+function gk2FkInit(sh){return globalThis.__SL_MODES.gk2FkInit(sh,globalThis.__SL_CTX)}
+function gk2WallSet(snap){return globalThis.__SL_MODES.gk2WallSet(snap,globalThis.__SL_CTX)}
+function gk2FkBtns(){return globalThis.__SL_MODES.gk2FkBtns(globalThis.__SL_CTX)}
+function gk2FkHud(){return globalThis.__SL_MODES.gk2FkHud(globalThis.__SL_CTX)}
+function gk2FkBtn(k){return globalThis.__SL_MODES.gk2FkBtn(k,globalThis.__SL_CTX)}
+function gk2FkTarget(sh){return globalThis.__SL_MODES.gk2FkTarget(sh,globalThis.__SL_CTX)}
+function gk2CrossStart(){return globalThis.__SL_MODES.gk2CrossStart(globalThis.__SL_CTX)}
+function gk2CrWin(){return globalThis.__SL_MODES.gk2CrWin(globalThis.__SL_CTX)}
+function gk2Claim(){return globalThis.__SL_MODES.gk2Claim(globalThis.__SL_CTX)}
+function gk2ClaimDone(p){return globalThis.__SL_MODES.gk2ClaimDone(p,globalThis.__SL_CTX)}
+function GXC(){return globalThis.__SL_MODES.GXC()}
+function uxUsc(){return globalThis.__SL_MODES.uxUsc(globalThis.__SL_CTX)}
+function uxGreen(){return globalThis.__SL_MODES.uxGreen(globalThis.__SL_CTX)}
+function uxZone(v){return globalThis.__SL_MODES.uxZone(v,globalThis.__SL_CTX)}
+function uxStart(sh){return globalThis.__SL_MODES.uxStart(sh,globalThis.__SL_CTX)}
+function uxTs(){return globalThis.__SL_MODES.uxTs(globalThis.__SL_CTX)}
+function uxTick(rdt){return globalThis.__SL_MODES.uxTick(rdt,globalThis.__SL_CTX)}
+function uxTap(){return globalThis.__SL_MODES.uxTap(globalThis.__SL_CTX)}
+function uxLog(res){return globalThis.__SL_MODES.uxLog(res,globalThis.__SL_CTX)}
+function uxOther(p,dt){return globalThis.__SL_MODES.uxOther(p,dt,globalThis.__SL_CTX)}
+function uxStep(dt){return globalThis.__SL_MODES.uxStep(dt,globalThis.__SL_CTX)}
+function uxScr(ax,ay,bx,by){return globalThis.__SL_MODES.uxScr(ax,ay,bx,by,globalThis.__SL_CTX)}
+function uxResolve(z){return globalThis.__SL_MODES.uxResolve(z,globalThis.__SL_CTX)}
+function uxShot(sh,ty,tz,spd){return globalThis.__SL_MODES.uxShot(sh,ty,tz,spd,globalThis.__SL_CTX)}
+function uxAnim(dt){return globalThis.__SL_MODES.uxAnim(dt,globalThis.__SL_CTX)}
+function uxDraw(){return globalThis.__SL_MODES.uxDraw(globalThis.__SL_CTX)}
+function uxDebugInit(){return globalThis.__SL_MODES.uxDebugInit()}
+function uxDebugUpd(){return globalThis.__SL_MODES.uxDebugUpd()}
+function gk2RvFree(m){return globalThis.__SL_MODES.gk2RvFree(m,globalThis.__SL_CTX)}
+function gk2RvFar(m){return globalThis.__SL_MODES.gk2RvFar(m)}
+function gk2RvStart(){return globalThis.__SL_MODES.gk2RvStart(globalThis.__SL_CTX)}
+function gk2RvTap(p){return globalThis.__SL_MODES.gk2RvTap(p,globalThis.__SL_CTX)}
+function gkRvPar(m){return globalThis.__SL_MODES.gkRvPar(m,globalThis.__SL_CTX)}
+function gkRvAim(m){return globalThis.__SL_MODES.gkRvAim(m,globalThis.__SL_CTX)}
+function gkRvAimTick(rdt){return globalThis.__SL_MODES.gkRvAimTick(rdt,globalThis.__SL_CTX)}
+function gkRvShoot(){return globalThis.__SL_MODES.gkRvShoot(globalThis.__SL_CTX)}
+function gk2RvPass(m,ax,ay){return globalThis.__SL_MODES.gk2RvPass(m,ax,ay,globalThis.__SL_CTX)}
+function gk2RvTick(){return globalThis.__SL_MODES.gk2RvTick(globalThis.__SL_CTX)}
+function gk2RvOpp(p,dt){return globalThis.__SL_MODES.gk2RvOpp(p,dt,globalThis.__SL_CTX)}
+function gk2RvMate(p,dt){return globalThis.__SL_MODES.gk2RvMate(p,dt,globalThis.__SL_CTX)}
+function gk2Best(sh){return globalThis.__SL_MODES.gk2Best(sh)}
+function gk2Cover(){return globalThis.__SL_MODES.gk2Cover(globalThis.__SL_CTX)}
+function gk2Target(sh){return globalThis.__SL_MODES.gk2Target(sh,globalThis.__SL_CTX)}
+function gk2Shoot(p,reb){return globalThis.__SL_MODES.gk2Shoot(p,reb,globalThis.__SL_CTX)}
+function gk2Ts(){return globalThis.__SL_MODES.gk2Ts(globalThis.__SL_CTX)}
+function gkjB(){return globalThis.__SL_MODES.gkjB(globalThis.__SL_CTX)}
+function gkjOn(){return globalThis.__SL_MODES.gkjOn(globalThis.__SL_CTX)}
+function gkjOff(){return globalThis.__SL_MODES.gkjOff(globalThis.__SL_CTX)}
+function gkjTick(){return globalThis.__SL_MODES.gkjTick(globalThis.__SL_CTX)}
+function gkCentral(){return globalThis.__SL_MODES.gkCentral(globalThis.__SL_CTX)}
+function gkjSide(){return globalThis.__SL_MODES.gkjSide(globalThis.__SL_CTX)}
+function gkjGlove(){return globalThis.__SL_MODES.gkjGlove(globalThis.__SL_CTX)}
+function gkjDown(p){return globalThis.__SL_MODES.gkjDown(p,globalThis.__SL_CTX)}
+function gkXhOn(){return globalThis.__SL_MODES.gkXhOn(globalThis.__SL_CTX)}
+function gkXhInit(){return globalThis.__SL_MODES.gkXhInit(globalThis.__SL_CTX)}
+function gkXhRect(i){return globalThis.__SL_MODES.gkXhRect(i)}
+function gkXhBall(){return globalThis.__SL_MODES.gkXhBall(globalThis.__SL_CTX)}
+function gkXhPick(o){return globalThis.__SL_MODES.gkXhPick(o,globalThis.__SL_CTX)}
+function gkXhCells(){return globalThis.__SL_MODES.gkXhCells(globalThis.__SL_CTX)}
+function gkXhCellAt(p){return globalThis.__SL_MODES.gkXhCellAt(p,globalThis.__SL_CTX)}
+function gkXhPickI(i){return globalThis.__SL_MODES.gkXhPickI(i,globalThis.__SL_CTX)}
+function gkXhDive(ty,tz){return globalThis.__SL_MODES.gkXhDive(ty,tz,globalThis.__SL_CTX)}
+function gkXhRad(){return globalThis.__SL_MODES.gkXhRad(globalThis.__SL_CTX)}
+function gkXhPos(){return globalThis.__SL_MODES.gkXhPos(globalThis.__SL_CTX)}
+function gkXhTick(rdt){return globalThis.__SL_MODES.gkXhTick(rdt,globalThis.__SL_CTX)}
+function gkXhTap(){return globalThis.__SL_MODES.gkXhTap(globalThis.__SL_CTX)}
+function gkAutoDive(){return globalThis.__SL_MODES.gkAutoDive(globalThis.__SL_CTX)}
+function gkjOffO(J){return globalThis.__SL_MODES.gkjOffO(J,globalThis.__SL_CTX)}
+function gkjOff0(J){return globalThis.__SL_MODES.gkjOff0(J,globalThis.__SL_CTX)}
+function gkjUp(auto){return globalThis.__SL_MODES.gkjUp(auto,globalThis.__SL_CTX)}
+function drawGkJoy(){return globalThis.__SL_MODES.drawGkJoy(globalThis.__SL_CTX)}
+function gk2Glove(){return globalThis.__SL_MODES.gk2Glove(globalThis.__SL_CTX)}
+function gk2Down(p){return globalThis.__SL_MODES.gk2Down(p,globalThis.__SL_CTX)}
+function gk2Move(p){return globalThis.__SL_MODES.gk2Move(p,globalThis.__SL_CTX)}
+function gk2Up(p){return globalThis.__SL_MODES.gk2Up(p,globalThis.__SL_CTX)}
+function gk2Resolve(b){return globalThis.__SL_MODES.gk2Resolve(b,globalThis.__SL_CTX)}
+function gk2Apply(b,out,bx){return globalThis.__SL_MODES.gk2Apply(b,out,bx,globalThis.__SL_CTX)}
+function drawGk2(){return globalThis.__SL_MODES.drawGk2(globalThis.__SL_CTX)}
+function gkCatchTap(p){return globalThis.__SL_MODES.gkCatchTap(p,globalThis.__SL_CTX)}
+function gkDistTap(p){return globalThis.__SL_MODES.gkDistTap(p,globalThis.__SL_CTX)}
+function drawGkHelp(){return globalThis.__SL_MODES.drawGkHelp(globalThis.__SL_CTX)}
+function gkTap(p){return globalThis.__SL_MODES.gkTap(p,globalThis.__SL_CTX)}
+function drawGoalZones(){return globalThis.__SL_MODES.drawGoalZones(globalThis.__SL_CTX)}
+function xiRating(pos){return globalThis.__SL_MODES.xiRating(pos,globalThis.__SL_CTX)}
+function fireChance(e){return globalThis.__SL_MODES.fireChance(e,globalThis.__SL_CTX)}
+function resolveChance(e){return globalThis.__SL_MODES.resolveChance(e,globalThis.__SL_CTX)}
+function startChance(e){return globalThis.__SL_MODES.startChance(e,globalThis.__SL_CTX)}
+function aiMe(p,dt,own,loose,mch){return globalThis.__SL_MODES.aiMe(p,dt,own,loose,mch,globalThis.__SL_CTX)}
+function aiGkTap(){return globalThis.__SL_MODES.aiGkTap(globalThis.__SL_CTX)}
+function oppAtk(p,dt,own,loose,dch){return globalThis.__SL_MODES.oppAtk(p,dt,own,loose,dch,globalThis.__SL_CTX)}
+function pathNear(p,b){return globalThis.__SL_MODES.pathNear(p,b)}
+function nearDef(x,y){return globalThis.__SL_MODES.nearDef(x,y,globalThis.__SL_CTX)}
+function supportSpot(p,me){return globalThis.__SL_MODES.supportSpot(p,me,globalThis.__SL_CTX)}
+function mateWithBall(p,dt,me){return globalThis.__SL_MODES.mateWithBall(p,dt,me,globalThis.__SL_CTX)}
+function mateHas(){return globalThis.__SL_MODES.mateHas(globalThis.__SL_CTX)}
+function callBall(){return globalThis.__SL_MODES.callBall(globalThis.__SL_CTX)}
+function laneTo(p,lx,ly){return globalThis.__SL_MODES.laneTo(p,lx,ly,globalThis.__SL_CTX)}
+function mateToMe(p,lead,lab){return globalThis.__SL_MODES.mateToMe(p,lead,lab,globalThis.__SL_CTX)}
+function drawCall(){return globalThis.__SL_MODES.drawCall(globalThis.__SL_CTX)}
+function bestPass(p){return globalThis.__SL_MODES.bestPass(p,globalThis.__SL_CTX)}
+function aiBreak(p,dt,spd){return globalThis.__SL_MODES.aiBreak(p,dt,spd,globalThis.__SL_CTX)}
+function aiWithBall(p,dt){return globalThis.__SL_MODES.aiWithBall(p,dt,globalThis.__SL_CTX)}
+function dmPick(d,me){return globalThis.__SL_MODES.dmPick(d,me)}
+function dmBeat(d,vk,side){return globalThis.__SL_MODES.dmBeat(d,vk,side,globalThis.__SL_CTX)}
+function doFeint(sk){return globalThis.__SL_MODES.doFeint(sk,globalThis.__SL_CTX)}
+function tkFoul(p,o,sl,ok){return globalThis.__SL_MODES.tkFoul(p,o,sl,ok,globalThis.__SL_CTX)}
+function doSlide(){return globalThis.__SL_MODES.doSlide(globalThis.__SL_CTX)}
+function updDive(k,dt){return globalThis.__SL_MODES.updDive(k,dt,globalThis.__SL_CTX)}
+function stepBall(dt){return globalThis.__SL_MODES.stepBall(dt,globalThis.__SL_CTX)}
+function toPenalty(){return globalThis.__SL_MODES.toPenalty(globalThis.__SL_CTX)}\n`,
+  false
+);
+
+replaceBlock(
+  'Fase 6 (mo kick/aim/pass)',
+  'const canKick=()=>',
+  'var JOYF=globalThis.__SL_INPUT.JOYF;',
+  `const canKick=()=>globalThis.__SL_MODES.canKick(globalThis.__SL_CTX);
+function dragInfo(){return globalThis.__SL_MODES.dragInfo(globalThis.__SL_CTX)}
+function isShot(b,dir){return globalThis.__SL_MODES.isShot(b,dir)}
+function kickParams(dir,pow,u,v){return globalThis.__SL_MODES.kickParams(dir,pow,u,v,globalThis.__SL_CTX)}
+function simPath(kp,n){return globalThis.__SL_MODES.simPath(kp,n,globalThis.__SL_CTX)}
+function thrOn(p){return globalThis.__SL_MODES.thrOn(p,globalThis.__SL_CTX)}
+function passV(v0,D){return globalThis.__SL_MODES.passV(v0,D,globalThis.__SL_CTX)}
+function thrFr(){return globalThis.__SL_MODES.thrFr(globalThis.__SL_CTX)}
+function thrLead(p,b){return globalThis.__SL_MODES.thrLead(p,b,globalThis.__SL_CTX)}
+function thrTick(dt,own){return globalThis.__SL_MODES.thrTick(dt,own,globalThis.__SL_CTX)}
+function o2Done(){return globalThis.__SL_MODES.o2Done(globalThis.__SL_CTX)}
+function thrDone(p){return globalThis.__SL_MODES.thrDone(p,globalThis.__SL_CTX)}
+function drawThr(){return globalThis.__SL_MODES.drawThr(globalThis.__SL_CTX)}
+const SH_R=globalThis.__SL_MODES.SH_R;
+function shZones(){return globalThis.__SL_MODES.shZones(globalThis.__SL_CTX)}
+function shMid(dir){return globalThis.__SL_MODES.shMid(dir,globalThis.__SL_CTX)}
+function shStyle(a,dir){return globalThis.__SL_MODES.shStyle(a,dir,globalThis.__SL_CTX)}
+function shApply(st,kp,dir,a){return globalThis.__SL_MODES.shApply(st,kp,dir,a,globalThis.__SL_CTX)}
+function shShow(st){return globalThis.__SL_MODES.shShow(st,globalThis.__SL_CTX)}
+function passTarget(dir){return globalThis.__SL_MODES.passTarget(dir,globalThis.__SL_CTX)}
+function assistDir(dir,pow){return globalThis.__SL_MODES.assistDir(dir,pow,globalThis.__SL_CTX)}
+function passMe(t,pow){return globalThis.__SL_MODES.passMe(t,pow,globalThis.__SL_CTX)}
+function kickMe(){return globalThis.__SL_MODES.kickMe(globalThis.__SL_CTX)}
+function shotCtx(me,b,a){return globalThis.__SL_MODES.shotCtx(me,b,a,globalThis.__SL_CTX)}
+function shotNoise(kp,sc,sk,a){return globalThis.__SL_MODES.shotNoise(kp,sc,sk,a)}
+function headParams(dir,pow){return globalThis.__SL_MODES.headParams(dir,pow,globalThis.__SL_CTX)}
+function kickHead(dir,pow){return globalThis.__SL_MODES.kickHead(dir,pow,globalThis.__SL_CTX)}
+function snowHalo(f){return globalThis.__SL_MODES.snowHalo(f,globalThis.__SL_CTX)}
+function drawAim(){return globalThis.__SL_MODES.drawAim(globalThis.__SL_CTX)}
+function drawAim0(){return globalThis.__SL_MODES.drawAim0(globalThis.__SL_CTX)}
+function drawShotTarget(path,live){return globalThis.__SL_MODES.drawShotTarget(path,live,globalThis.__SL_CTX)}\n`,
+  false
+);
+
+replaceBlock(
+  'Fase 6 (mo hourglass & crosshair)',
+  'const HGS=5;',
+  'function drawBtnAim(){return globalThis.__SL_UI',
+  `const HGS=globalThis.__SL_MODES.HGS;
+function hgPend(){return globalThis.__SL_MODES.hgPend(globalThis.__SL_CTX)}
+function hgTick(rdt){return globalThis.__SL_MODES.hgTick(rdt,globalThis.__SL_CTX)}
+function hgFire(){return globalThis.__SL_MODES.hgFire(globalThis.__SL_CTX)}
+function drawHG(){return globalThis.__SL_MODES.drawHG(globalThis.__SL_CTX)}
+function xhPos(a){return globalThis.__SL_MODES.xhPos(a)}
+function xhFire(){return globalThis.__SL_MODES.xhFire(globalThis.__SL_CTX)}\n`,
+  false
+);
+
+replaceBlock(
+  'Fase 6 (mo slideHelpDeck)',
+  'function slideHelpDeck(next){',
+  'const SLT=globalThis.__SL_INPUT.SLT;',
+  `function slideHelpDeck(next){return globalThis.__SL_MODES.slideHelpDeck(next,globalThis.__SL_CTX)}\n`,
+  false
+);
+
+replaceBlock(
+  'Fase 6 (mo spot)',
+  'const spotGeom=()=>',
+  'let PD=null;',
+  `const spotGeom=()=>globalThis.__SL_MODES.spotGeom(globalThis.__SL_CTX);
+function drawSpot(){return globalThis.__SL_MODES.drawSpot(globalThis.__SL_CTX)}
+function drawSpot0(){return globalThis.__SL_MODES.drawSpot0(globalThis.__SL_CTX)}
+function setContact(p){return globalThis.__SL_MODES.setContact(p,globalThis.__SL_CTX)}\n`,
+  false
+);
+
+replaceBlock(
+  'Fase 6 (mo startMoment)',
+  'function startMoment(type,mirror){',
+  "let ACTH='';",
+  `function startMoment(type,mirror){return globalThis.__SL_MODES.startMoment(type,mirror,globalThis.__SL_CTX)}\n`,
+  false
+);
+
+replaceBlock(
+  'Fase 6 (mo lifecycle & replay)',
+  'const TJ=k=>',
+  'function payBase(c){',
+  `const TJ=k=>globalThis.__SL_MODES.TJ(k,globalThis.__SL_CTX);
+function setHint(){return globalThis.__SL_MODES.setHint(globalThis.__SL_CTX)}
+function cdMove(dt){return globalThis.__SL_MODES.cdMove(dt,globalThis.__SL_CTX)}
+function moTs(){return globalThis.__SL_MODES.moTs(globalThis.__SL_CTX)}
+function refTs(sr){return globalThis.__SL_MODES.refTs(sr,globalThis.__SL_CTX)}
+function moTick(rdt){return globalThis.__SL_MODES.moTick(rdt,globalThis.__SL_CTX)}
+function tifoClear(){return globalThis.__SL_MODES.tifoClear(globalThis.__SL_CTX)}
+function startReplay(){return globalThis.__SL_MODES.startReplay(globalThis.__SL_CTX)}
+function rpPose(mo,r,t){return globalThis.__SL_MODES.rpPose(mo,r,t,globalThis.__SL_CTX)}
+function replayTick(rdt){return globalThis.__SL_MODES.replayTick(rdt,globalThis.__SL_CTX)}
+function finishMoment(){return globalThis.__SL_MODES.finishMoment(globalThis.__SL_CTX)}\n`,
+  false
+);
+
+replaceBlock(
+  'Fase 6 (amb feed/stats/ratings)',
+  'const AFL=()=>',
+  'const INS=globalThis.__SL_UI.INS;',
+  `const AFL=()=>globalThis.__SL_MODES.AFL(globalThis.__SL_CTX);
+const toU=(team,x)=>globalThis.__SL_MODES.toU(team,x,globalThis.__SL_CTX),fromU=(team,u)=>globalThis.__SL_MODES.fromU(team,u,globalThis.__SL_CTX),fromV=(team,y)=>globalThis.__SL_MODES.fromV(team,y,globalThis.__SL_CTX);
+function ambForm(name){return globalThis.__SL_MODES.ambForm(name)}
+const mgrMatch=()=>globalThis.__SL_MODES.mgrMatch(globalThis.__SL_CTX);
+function scStr(){return globalThis.__SL_MODES.scStr(globalThis.__SL_CTX)}
+function feed(k,v,cls){return globalThis.__SL_MODES.feed(k,v,cls,globalThis.__SL_CTX)}
+function renderFeed(){return globalThis.__SL_MODES.renderFeed(globalThis.__SL_CTX)}
+function statsHTML(){return globalThis.__SL_MODES.statsHTML(globalThis.__SL_CTX)}
+function feedDeck(){return globalThis.__SL_MODES.feedDeck(globalThis.__SL_CTX)}
+function rate(p,d){return globalThis.__SL_MODES.rate(p,d,globalThis.__SL_CTX)}
+function pmMate(w){return globalThis.__SL_MODES.pmMate(w,globalThis.__SL_CTX)}
+function pmCredit(r){return globalThis.__SL_MODES.pmCredit(r,globalThis.__SL_CTX)}
+function pickXI(pos,w){return globalThis.__SL_MODES.pickXI(pos,w,globalThis.__SL_CTX)}
+function oppName(i){return globalThis.__SL_MODES.oppName(i,globalThis.__SL_CTX)}
+function ambShot(p,t){return globalThis.__SL_MODES.ambShot(p,t,globalThis.__SL_CTX)}
+function chanceResult(ours,goal,big){return globalThis.__SL_MODES.chanceResult(ours,goal,big,globalThis.__SL_CTX)}
+function matchNoise(dm){return globalThis.__SL_MODES.matchNoise(dm,globalThis.__SL_CTX)}
+function sendOff(a){return globalThis.__SL_MODES.sendOff(a,globalThis.__SL_CTX)}
+function drainEnergy(dm){return globalThis.__SL_MODES.drainEnergy(dm,globalThis.__SL_CTX)}\n`,
+  false
+);
+
+replaceBlock(
+  'Fase 6 (amb core sim)',
+  'function ambNames(){',
+  'let AMBR=null;',
+  `function ambNames(){return globalThis.__SL_MODES.ambNames(globalThis.__SL_CTX)}
+function setupAmb(k0,k1,kt){return globalThis.__SL_MODES.setupAmb(k0,k1,kt,globalThis.__SL_CTX)}
+function ambPass(own,m,lob){return globalThis.__SL_MODES.ambPass(own,m,lob,globalThis.__SL_CTX)}
+function ambGive(p,x,y){return globalThis.__SL_MODES.ambGive(p,x,y,globalThis.__SL_CTX)}
+function updAmb(dt){return globalThis.__SL_MODES.updAmb(dt,globalThis.__SL_CTX)}\n`,
+  false
+);
+
+replaceBlock(
+  'Fase 6 (ambFat & ambOv)',
+  'function ambFat(p){',
+  'function ambTackleWin(p,own){',
+  `function ambFat(p){return globalThis.__SL_MODES.ambFat(p,globalThis.__SL_CTX)}
+function ambOv(p){return globalThis.__SL_MODES.ambOv(p,globalThis.__SL_CTX)}\n`,
+  false
+);
+
+replaceBlock(
+  'Fase 6 (ambSlide & ambDive)',
+  'function ambSlide(p,dt){',
+  'function sfxQ(k){return globalThis.__SL_AUDIO',
+  `function ambSlide(p,dt){return globalThis.__SL_MODES.ambSlide(p,dt,globalThis.__SL_CTX)}
+function ambDive(p){return globalThis.__SL_MODES.ambDive(p,globalThis.__SL_CTX)}\n`,
+  false
+);
+
+replaceBlock(
+  'Fase 6 (amb timeline)',
+  'const longOn=()=>',
+  'function evGoal(t){',
+  `const longOn=()=>globalThis.__SL_MODES.longOn(globalThis.__SL_CTX);
+function mnNow(){return globalThis.__SL_MODES.mnNow(globalThis.__SL_CTX)}
+function tlAdd(t,me){return globalThis.__SL_MODES.tlAdd(t,me,globalThis.__SL_CTX)}
+function myAdd(k){return globalThis.__SL_MODES.myAdd(k,globalThis.__SL_CTX)}\n`,
+  false
+);
+
+replaceBlock(
+  'Fase 6 (amb simTick & etStart)',
+  'function ambAttack(t,goal){',
+  'const MO_CHASE=globalThis.__SL_AI.MO_CHASE',
+  `function ambAttack(t,goal){return globalThis.__SL_MODES.ambAttack(t,goal,globalThis.__SL_CTX)}
+function ambScrTick(){return globalThis.__SL_MODES.ambScrTick(globalThis.__SL_CTX)}
+function simTick(rdt){return globalThis.__SL_MODES.simTick(rdt,globalThis.__SL_CTX)}
+function gkSimP(){return globalThis.__SL_MODES.gkSimP(globalThis.__SL_CTX)}
+function koTied(){return globalThis.__SL_MODES.koTied(globalThis.__SL_CTX)}
+function gkNoFreeGoals(ev){return globalThis.__SL_MODES.gkNoFreeGoals(ev,globalThis.__SL_CTX)}
+function etStart(){return globalThis.__SL_MODES.etStart(globalThis.__SL_CTX)}\n`,
+  false
+);
+
 // 12. Injetar __SL_BIND(ctx) antes de bootStep('load',load);
 const bindSnippet = `globalThis.__SL_BIND({
   get S(){return S},set S(v){S=v},
@@ -537,14 +942,37 @@ const bindSnippet = `globalThis.__SL_BIND({
   get TT(){return TT},get LOWB(){return LOWB},get NATIVE(){return NATIVE},get IOS(){return IOS},get PLUG(){return PLUG},get APPV(){return APPV},get IAP(){return IAP},get FN_PH(){return FN_PH},
   get SPON(){return SPON},get SPON_OLD(){return SPON_OLD},get ECO_K(){return ECO_K},get LN(){return LN},get LGS(){return LGS},get LGF(){return LGF},get WXP(){return WXP},get WXK(){return WXK},
   get G(){return G},get SL(){return SL},
+  get CX(){return CX},get CY(){return CY},
+  get AIST(){return AIST},set AIST(v){AIST=v},
+  get IMP(){return IMP},set IMP(v){IMP=v},
+  get FLASH(){return FLASH},set FLASH(v){FLASH=v},
+  get TOT(){return TOT},set TOT(v){TOT=v},
+  get DRL(){return DRL},set DRL(v){DRL=v},
+  get PD(){return PD},set PD(v){PD=v},
+  get NETS(){return NETS},set NETS(v){NETS=v},
+  get NETY(){return NETY},set NETY(v){NETY=v},
+  get NETZ(){return NETZ},set NETZ(v){NETZ=v},
+  get NETG(){return NETG},set NETG(v){NETG=v},
+  get TFL(){return TFL},get TFX(){return TFX},get TFH(){return TFH},set TFH(v){TFH=v},
+  get AMBR(){return AMBR},set AMBR(v){AMBR=v},
+  get FTMIN(){return FTMIN},set FTMIN(v){FTMIN=v},
+  get FTWANT(){return FTWANT},set FTWANT(v){FTWANT=v},
+  get GP(){return GP},
+  get RPLY(){return RPLY},get SKIN(){return SKIN},get HAIR(){return HAIR},get TX(){return TX},get DEMO(){return DEMO},get VIBM(){return VIBM},
+  get BK_UC(){return BK_UC},get BK_SW(){return BK_SW},get KFH(){return KFH},get KFB(){return KFB},get DLB(){return DLB},
+  get CEL_BASE(){return CEL_BASE},get CEL_PACK(){return CEL_PACK},get CEL_RENT(){return CEL_RENT},set CEL_RENT(v){CEL_RENT=v},
   $,LQ,rand,ri,rr,rn,pick,clamp,hyp,toU,fromU,phys,
   T,esc,auResume,sfx,sfxQ,vib,save,saveMeta,fa,toast,openDeck,closeDeckQuiet,setBar,banner,money,rate,
   cpos,P3,vecToWorld,snowHalo,mAim,stat,canKick,mateHas,callBall,passTarget,bestPass,passMe,kickHead,kickMe,xhFire,setHint,simPath,kickParams,headParams,
   doFeint,doSlide,pressCall,
-  ftCharge,ftRelease,ftPass,ftTackle,ftSwitch,ftDribble,ftShoot,ftCtlDeck,
+  ftCharge,ftRelease,ftPass,ftTackle,ftSwitch,ftDribble,ftShoot,ftCtlDeck,ftKeysDeck,ftPadDeck,
   phBadge,fanCap,faRole,setObj,mgrApplyBuilds,isMgr,mgrMatch,playsMoments,inCity,hwDate,OVR,flag,cmp,bonds,clubName,crestUrl,psoSum,
-  lineup,slotList,sname,pfit,fmStr,morStr,skHTML,bench,doSub,ambForm,regenGoals,feedDeck,optionsDeck,welcomeDeck,openPause,bondCard,speedCycle,benchDeck,updSB,
-  finishMatch,startMoment,tifoGoal,ambOv,ambGive,ambPass,ambShot,setupAmb,tlAdd,setActivePlayer,skList,genSkills,genSta,autoXI,crowdRoar,crowdTo,setSound,faOffLine,faOffCheck
+  lineup,slotList,sname,pfit,fmStr,morStr,skHTML,bench,doSub,ambForm,regenGoals,feedDeck,optionsDeck,welcomeDeck,openPause,bondCard,speedCycle,benchDeck,updSB,effMod,ratingsHTML,createMatch,
+  finishMatch,startMoment,tifoGoal,ambOv,ambGive,ambPass,ambShot,setupAmb,tlAdd,setActivePlayer,skList,genSkills,genSta,autoXI,crowdRoar,crowdTo,setSound,faOffLine,faOffCheck,
+  hash,shotVel,newBall,myNum,myLook,wxSpd,statRaw,morF,musShot,dLv,setDrl,fbase,wkMatch,idolHere,bikeTick,bikeFoot,injStart,ctryTick,ctryReach,demoTick,demoEnd,lesTick,lesEnd,lesGkM,lesHint,injTick,trialStep,endTrial,endTraining,gkTrialNext,gsKeep,toastShot,durSpd,setPieceCam,camZ,joySeen,joyTick,dribHint,btnHelpDeck,joyHelpDeck,toGround,emo,kfBall,refKit,woEnd,tifoEnd,club,NCL,kitClub,applyDecision,chanceEvents,decisionDeck,pauseDeck,realXI,pname,psoStart,psoAfterKick,smp,smpAny,feed,updAct,setCtrl,
+  faAdv,faAim,faZ,faReach,faHdr,faHeader,faDead,faLive,faBlock,faCorner,faFoul,faFk,faWall,faFF,faThrough,faCross,faVolley,
+  ambApplyReds,ambBrain,ambIcpt,ambMark,ambOffside,ambRestart,ambSlide,ambSupport,ambTackleMiss,ambTackleWin,evGoal,pickMo,
+  mk,mateNum,randLook,moveTo,defSpd,mateSpd,planGK,endMo,goalScored,release,kickCross,kickShot,moFat,staMax,fireChance
 });\n`;
 
 replaceExact(

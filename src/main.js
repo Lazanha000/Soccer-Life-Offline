@@ -11,6 +11,7 @@ import * as audio from './audio/index.js';
 import * as persist from './persist/index.js';
 import * as ai from './ai/index.js';
 import * as rules from './rules/index.js';
+import * as modes from './modes/index.js';
 
 Object.assign(globalThis, {
   rand: core.rand,
@@ -79,6 +80,17 @@ globalThis.ambMark = ai.ambMark;
 globalThis.faOffCheck = rules.faOffCheck;
 globalThis.faOffLine = rules.faOffLine;
 
+// Módulos da Fase 6 (modes: amb, mo, fullteam) + globais públicos
+globalThis.moveTo = modes.moveTo;
+globalThis.landView = modes.landView;
+globalThis.drawAim = (ctx = globalThis.__SL_CTX) => modes.drawAim(ctx);
+globalThis.startMoment = (type, mirror, ctx = globalThis.__SL_CTX) => modes.startMoment(type, mirror, ctx);
+globalThis.moTick = (rdt, ctx = globalThis.__SL_CTX) => modes.moTick(rdt, ctx);
+globalThis.updAmb = (dt, ctx = globalThis.__SL_CTX) => modes.updAmb(dt, ctx);
+globalThis.simTick = (rdt, ctx = globalThis.__SL_CTX) => modes.simTick(rdt, ctx);
+globalThis.updateFullTeam = (rdt, ctx = globalThis.__SL_CTX) => modes.updateFullTeam(rdt, ctx);
+globalThis.startFullTeamMatch = (ctx = globalThis.__SL_CTX) => modes.startFullTeamMatch(ctx);
+
 globalThis.__SL_INPUT = input;
 globalThis.__SL_UI = ui;
 globalThis.__SL_DATA = data;
@@ -86,6 +98,7 @@ globalThis.__SL_AUDIO = audio;
 globalThis.__SL_PERSIST = persist;
 globalThis.__SL_AI = ai;
 globalThis.__SL_RULES = rules;
+globalThis.__SL_MODES = modes;
 
 let gpController = null;
 let bound = false;
