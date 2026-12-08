@@ -1,7 +1,7 @@
 {
   "appId": "com.SoccerLife.offline",
   "appName": "Soccer Life Offline",
-  "webDir": "www",
+  "webDir": "../dist",
   "bundledWebRuntime": false,
   "server": {
     "androidScheme": "https",

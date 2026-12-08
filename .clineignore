@@ -1,0 +1,10 @@
+.git/
+node_modules/
+dist/
+build_outputs/
+android/.gradle/
+android/app/build/
+*.apk
+*.aab
+*.zip
+keystore.base64

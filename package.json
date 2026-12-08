@@ -2,8 +2,13 @@
   "name": "soccer-life-offline",
   "version": "1.14.0",
   "description": "Soccer Life - Offline Brasileirão Edition",
-  "main": "www/index.html",
+  "main": "dist/index.html",
   "scripts": {
-    "build": "echo 'Nenhum build necessario'"
+    "build": "node build.js",
+    "dev": "node build.js --watch",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "esbuild": "^0.21.5"
   }
 }
