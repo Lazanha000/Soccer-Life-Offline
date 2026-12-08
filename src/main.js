@@ -1,10 +1,16 @@
-// src/main.js — Ponto de entrada do jogo (Fase 4)
+// src/main.js — Ponto de entrada do jogo (Fase 5)
 // Expõe as funções puras de src/core/, o engine de timestep fixo de src/engine/,
-// e os módulos extraídos de src/input/ e src/ui/ no globalThis para o runtime do jogo.
+// os módulos de src/input/ e src/ui/ (Fase 4), e os módulos de src/data/, src/audio/,
+// src/persist/, src/ai/ e src/rules/ (Fase 5) no globalThis para o runtime do jogo.
 import * as core from './core/index.js';
 import { FIXED_DT, createFixedStepEngine } from './engine/index.js';
 import * as input from './input/index.js';
 import * as ui from './ui/index.js';
+import * as data from './data/index.js';
+import * as audio from './audio/index.js';
+import * as persist from './persist/index.js';
+import * as ai from './ai/index.js';
+import * as rules from './rules/index.js';
 
 Object.assign(globalThis, {
   rand: core.rand,
@@ -52,14 +58,43 @@ globalThis.MINIMAP = ui.drawMinimap;
 globalThis.BAR = ui.updAct;
 globalThis.PANEL = ui.benchDeck;
 
+// Módulos da Fase 5 (data, audio, persist, ai, rules) + globais públicos
+globalThis.LGS = data.LGS;
+globalThis.LGF = data.LGF;
+globalThis.FORMS = data.FORMS;
+globalThis.POSW = data.POSW;
+globalThis.WXP = data.WXP;
+globalThis.WXK = data.WXK;
+globalThis.WXI = data.WXI;
+globalThis.BKFK = persist.BKFK;
+globalThis.BKFH = persist.BKFH;
+globalThis.VIBM = audio.VIBM;
+globalThis.FAC = rules.FAC;
+globalThis.vib = audio.vib;
+globalThis.sfx = audio.sfx;
+globalThis.crowdRoar = audio.crowdRoar;
+globalThis.ambBrain = ai.ambBrain;
+globalThis.ambSupport = ai.ambSupport;
+globalThis.ambMark = ai.ambMark;
+globalThis.faOffCheck = rules.faOffCheck;
+globalThis.faOffLine = rules.faOffLine;
+
 globalThis.__SL_INPUT = input;
 globalThis.__SL_UI = ui;
+globalThis.__SL_DATA = data;
+globalThis.__SL_AUDIO = audio;
+globalThis.__SL_PERSIST = persist;
+globalThis.__SL_AI = ai;
+globalThis.__SL_RULES = rules;
 
 let gpController = null;
 let bound = false;
 
 globalThis.__SL_BIND = (ctx) => {
   globalThis.__SL_CTX = ctx;
+  if (ctx && 'WX' in ctx) {
+    globalThis.WX = ctx.WX;
+  }
   ctx.gpEv = input.gpEv;
 
   if (!gpController) {
